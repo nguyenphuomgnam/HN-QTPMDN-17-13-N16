@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_vu_viec" model="ir.sequence">
+            <field name="name">Mã Vụ Việc</field>
+            <field name="code">ql.vu.viec</field>
+            <field name="prefix">HS</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

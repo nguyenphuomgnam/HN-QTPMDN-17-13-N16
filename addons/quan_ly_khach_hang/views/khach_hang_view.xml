@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_khach_hang_tree" model="ir.ui.view">
+        <field name="name">ql.khach.hang.tree</field>
+        <field name="model">ql.khach.hang</field>
+        <field name="arch" type="xml">
+            <tree string="Danh sách Khách hàng" multi_edit="1" sample="1">
+                <field name="ma_khach_hang" readonly="1" decoration-bf="1"/>
+                <field name="ho_ten"/>
+                <field name="loai_khach" widget="badge" decoration-info="loai_khach == 'ca_nhan'" decoration-warning="loai_khach == 'doanh_nghiep'"/>
+                <field name="so_dien_thoai"/>
+                <field name="email"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_khach_hang_kanban" model="ir.ui.view">
+        <field name="name">ql.khach.hang.kanban</field>
+        <field name="model">ql.khach.hang</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id"/>
+                <field name="ho_ten"/>
+                <field name="ma_khach_hang"/>
+                <field name="loai_khach"/>
+                <field name="so_dien_thoai"/>
+                <field name="anh_dai_dien"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 12px; padding: 12px; display: flex; align-items: center; background-color: #ffffff;">
+                            <div class="o_kanban_image" style="margin-right: 15px;">
+                                <img t-att-src="kanban_image('ql.khach.hang', 'anh_dai_dien', record.id.raw_value)" alt="Avatar" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid #17a2b8;"/>
+                            </div>
+                            <div class="oe_kanban_details" style="flex: 1;">
+                                <strong class="o_kanban_record_title" style="font-size: 16px; color: #2c3e50;"><field name="ho_ten"/></strong>
+                                <div style="margin-top: 5px;">
+                                    <span class="badge badge-pill badge-light"><field name="ma_khach_hang"/></span>
+                                    <field name="loai_khach" widget="badge" decoration-info="loai_khach == 'ca_nhan'" decoration-warning="loai_khach == 'doanh_nghiep'" style="margin-left: 5px;"/>
+                                </div>
+                                <div style="margin-top: 5px; color: #555; font-size: 13px;">
+                                    <i class="fa fa-phone" style="color: #17a2b8; margin-right: 5px;"/> <field name="so_dien_thoai"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_khach_hang_form" model="ir.ui.view">
+        <field name="name">ql.khach.hang.form</field>
+        <field name="model">ql.khach.hang</field>
+        <field name="arch" type="xml">
+            <form string="Thông tin Khách hàng">
+                <sheet>
+                    <field name="anh_dai_dien" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="ho_ten" class="oe_edit_only" string="Họ tên / Tên Doanh nghiệp"/>
+                        <h1><field name="ho_ten" placeholder="VD: Nguyễn Văn A..."/></h1>
+                        <h3><field name="ma_khach_hang" readonly="1" style="color: #17a2b8;"/></h3>
+                    </div>
+                    <group>
+                        <group string="Thông tin chung">
+                            <field name="loai_khach" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Liên hệ">
+                            <field name="so_dien_thoai"/>
+                            <field name="email"/>
+                            <field name="dia_chi"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Thông tin Pháp lý">
+                            <group>
+                                <group attrs="{'invisible': [('loai_khach', '=', 'doanh_nghiep')]}">
+                                    <field name="cmnd_cccd"/>
+                                    <field name="ngay_cap"/>
+                                    <field name="noi_cap"/>
+                                    <field name="gioi_tinh"/>
+                                    <field name="ngay_sinh"/>
+                                </group>
+                                <group attrs="{'invisible': [('loai_khach', '=', 'ca_nhan')]}">
+                                    <field name="ma_so_thue"/>
+                                    <field name="nguoi_dai_dien"/>
+                                    <field name="chuc_vu_dai_dien"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Ghi chú">
+                            <field name="ghi_chu"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_quan_ly_khach_hang" model="ir.actions.act_window">
+        <field name="name">Hồ sơ Khách hàng</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">ql.khach.hang</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có khách hàng nào. Bấm nút Tạo để thêm mới!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_luat_root" name="Smart Law" sequence="1" web_icon="quan_ly_khach_hang,static/description/icon.png"/>
+    <menuitem id="menu_khach_hang_cate" name="👥 Khách hàng" parent="menu_luat_root" sequence="10"/>
+    <menuitem id="menu_khach_hang_action" name="Hồ sơ Thân chủ" parent="menu_khach_hang_cate" action="action_quan_ly_khach_hang" sequence="1"/>
+
+</odoo>

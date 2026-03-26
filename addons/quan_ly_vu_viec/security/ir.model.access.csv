@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ql_vu_viec,access_ql_vu_viec,model_ql_vu_viec,base.group_user,1,1,1,1
+access_ql_van_ban,access_ql_van_ban,model_ql_van_ban,base.group_user,1,1,1,1

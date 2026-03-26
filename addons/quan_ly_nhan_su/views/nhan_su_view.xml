@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_nhan_su_tree" model="ir.ui.view">
+        <field name="name">ql.nhan.su.tree</field>
+        <field name="model">ql.nhan.su</field>
+        <field name="arch" type="xml">
+            <tree string="Danh sách Nhân sự" multi_edit="1" sample="1">
+                <field name="ma_nhan_vien" readonly="1" decoration-bf="1"/>
+                <field name="ho_ten"/>
+                <field name="chuc_vu" widget="badge" decoration-success="chuc_vu == 'luat_su'" decoration-info="chuc_vu != 'luat_su'"/>
+                <field name="chuyen_mon"/>
+                <field name="so_dien_thoai"/>
+                <field name="trang_thai" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_nhan_su_kanban" model="ir.ui.view">
+        <field name="name">ql.nhan.su.kanban</field>
+        <field name="model">ql.nhan.su</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id"/>
+                <field name="ho_ten"/>
+                <field name="ma_nhan_vien"/>
+                <field name="chuc_vu"/>
+                <field name="so_dien_thoai"/>
+                <field name="anh_dai_dien"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 12px; padding: 12px; display: flex; align-items: center; background-color: #ffffff;">
+                            <div class="o_kanban_image" style="margin-right: 15px;">
+                                <img t-att-src="kanban_image('ql.nhan.su', 'anh_dai_dien', record.id.raw_value)" alt="Avatar" style="width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 2px solid #28a745;"/>
+                            </div>
+                            <div class="oe_kanban_details" style="flex: 1;">
+                                <strong class="o_kanban_record_title" style="font-size: 16px; color: #2c3e50;"><field name="ho_ten"/></strong>
+                                <div style="margin-top: 5px;">
+                                    <span class="badge badge-pill badge-light"><field name="ma_nhan_vien"/></span>
+                                </div>
+                                <div style="margin-top: 5px; color: #555; font-size: 13px;">
+                                    <i class="fa fa-briefcase" style="color: #28a745; margin-right: 5px;"/> <field name="chuc_vu"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_nhan_su_form" model="ir.ui.view">
+        <field name="name">ql.nhan.su.form</field>
+        <field name="model">ql.nhan.su</field>
+        <field name="arch" type="xml">
+            <form string="Hồ sơ Nhân sự">
+                <sheet>
+                    <field name="anh_dai_dien" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="ho_ten" class="oe_edit_only" string="Họ và Tên"/>
+                        <h1><field name="ho_ten" placeholder="VD: Luật sư Nguyễn Văn A..."/></h1>
+                        <h3><field name="ma_nhan_vien" readonly="1" style="color: #17a2b8;"/></h3>
+                    </div>
+                    
+                    <group>
+                        <group string="Thông tin công việc">
+                            <field name="chuc_vu"/>
+                            <field name="chuyen_mon" attrs="{'invisible': [('chuc_vu', 'not in', ['luat_su', 'chuyen_vien'])]}"/>
+                            <field name="don_gia_gio" style="font-weight: bold; color: #dc3545;"/>
+                            <field name="trang_thai"/>
+                        </group>
+                        <group string="Liên hệ">
+                            <field name="email"/>
+                            <field name="so_dien_thoai"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_quan_ly_nhan_su" model="ir.actions.act_window">
+        <field name="name">Hồ sơ Nhân sự</field>
+        <field name="res_model">ql.nhan.su</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <menuitem id="menu_nhan_su_cate" name="⚖️ Đội ngũ Luật sư" parent="quan_ly_khach_hang.menu_luat_root" sequence="20"/>
+    <menuitem id="menu_nhan_su_action" name="Danh sách Luật sư" parent="menu_nhan_su_cate" action="action_quan_ly_nhan_su" sequence="1"/>
+
+</odoo>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="action_report_vu_viec" model="ir.actions.report">
+            <field name="name">In Hồ Sơ Vụ Việc</field>
+            <field name="model">ql.vu.viec</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">quan_ly_vu_viec.report_vu_viec_template</field>
+            <field name="report_file">quan_ly_vu_viec.report_vu_viec_template</field>
+            <field name="binding_model_id" ref="model_ql_vu_viec"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="report_vu_viec_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page" style="font-family: Arial; font-size: 14px;">
+                            <div class="text-center mb-4">
+                                <h2>HỒ SƠ VỤ VIỆC PHÁP LÝ</h2>
+                                <h4>Mã hồ sơ: <span t-field="o.ma_vu_viec"/></h4>
+                            </div>
+
+                            <hr/>
+
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <strong>1. Thông tin Thân chủ:</strong><br/>
+                                    Họ tên: <span t-field="o.khach_hang_id.ho_ten"/><br/>
+                                    SĐT: <span t-field="o.khach_hang_id.so_dien_thoai"/><br/>
+                                </div>
+                                <div class="col-6">
+                                    <strong>2. Luật sư phụ trách:</strong><br/>
+                                    Họ tên: <span t-field="o.luat_su_id.ho_ten"/><br/>
+                                    Chức vụ: <span t-field="o.luat_su_id.chuc_vu"/><br/>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <strong>3. Nội dung yêu cầu:</strong>
+                                <p style="border: 1px solid #ccc; padding: 10px; background-color: #f9f9f9;">
+                                    <span t-field="o.noi_dung"/>
+                                </p>
+                            </div>
+
+                            <div class="mt-4" t-if="o.ai_tom_tat">
+                                <strong>4. Phân tích của Trợ lý AI:</strong>
+                                <table class="table table-bordered mt-2">
+                                    <tr>
+                                        <td style="width: 30%; background-color: #e9ecef;"><strong>Tóm tắt pháp lý</strong></td>
+                                        <td><span t-field="o.ai_tom_tat"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="background-color: #e9ecef;"><strong>Gợi ý hướng xử lý</strong></td>
+                                        <td><span t-field="o.ai_goi_y"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <div class="row mt-5">
+                                <div class="col-6">
+                                    <strong>Ngày tiếp nhận:</strong> <span t-field="o.ngay_bat_dau"/><br/>
+                                    <strong>Hạn xử lý:</strong> <span t-field="o.han_xu_ly"/>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <strong>Tổng phí tạm tính:</strong>
+                                    <h4 style="color: red;"><span t-field="o.tong_phi"/> VNĐ</h4>
+                                </div>
+                            </div>
+
+                            <div class="row mt-5">
+                                <div class="col-6 text-center">
+                                    <strong>Thân chủ</strong><br/>
+                                    (Ký và ghi rõ họ tên)
+                                    <br/><br/><br/><br/>
+                                </div>
+                                <div class="col-6 text-center">
+                                    <strong>Luật sư thụ lý</strong><br/>
+                                    (Ký xác nhận)
+                                    <br/><br/><br/><br/>
+                                    <span t-field="o.luat_su_id.ho_ten"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

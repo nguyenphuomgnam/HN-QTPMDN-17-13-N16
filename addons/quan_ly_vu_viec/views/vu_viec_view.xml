@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_vu_viec_tree" model="ir.ui.view">
+        <field name="name">ql.vu.viec.tree</field>
+        <field name="model">ql.vu.viec</field>
+        <field name="arch" type="xml">
+            <tree string="Danh sách Vụ việc" multi_edit="1" sample="1"
+                  decoration-info="trang_thai == 'moi'" 
+                  decoration-muted="trang_thai == 'ket_thuc'"
+                  decoration-danger="han_xu_ly &lt; current_date and trang_thai != 'ket_thuc'">
+                
+                <field name="ma_vu_viec" readonly="1" decoration-bf="1"/>
+                <field name="ten_vu_viec"/>
+                
+                <field name="khach_hang_id" widget="many2one_avatar"/>
+                <field name="luat_su_id" widget="many2one_avatar"/>
+                <field name="loai_hinh"/>
+                
+                <field name="tong_phi" sum="Tổng doanh thu dự kiến" decoration-success="1" decoration-bf="1"/>
+                <field name="han_xu_ly" widget="remaining_days"/>
+                <field name="trang_thai" widget="badge" decoration-success="trang_thai == 'ket_thuc'" decoration-warning="trang_thai == 'dang_xu_ly'" decoration-info="trang_thai == 'moi'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_vu_viec_kanban" model="ir.ui.view">
+        <field name="name">ql.vu.viec.kanban</field>
+        <field name="model">ql.vu.viec</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="trang_thai" class="o_kanban_small_column" sample="1">
+                <field name="ma_vu_viec"/>
+                <field name="ten_vu_viec"/>
+                <field name="khach_hang_id"/>
+                <field name="luat_su_id"/>
+                <field name="trang_thai"/>
+                <field name="tong_phi"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" style="border-radius: 10px; border: 1px solid #e0e0e0; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 12px; padding: 12px; background-color: #ffffff;">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title" style="font-size: 15px; color: #2c3e50; font-weight: 700;">
+                                        <field name="ten_vu_viec"/>
+                                    </strong>
+                                </div>
+                                <span class="badge badge-pill badge-light" style="border: 1px solid #ccc;"><field name="ma_vu_viec"/></span>
+                            </div>
+                            
+                            <hr style="margin: 8px 0; border-top: 1px dashed #ddd;"/>
+                            
+                            <div class="o_kanban_record_body">
+                                <div style="display: flex; align-items: center; margin-bottom: 5px;">
+                                    <field name="khach_hang_id" widget="many2one_avatar"/>
+                                    <span style="font-size: 13px; color: #555; margin-left: 8px;">Thân chủ: <field name="khach_hang_id"/></span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                    <span style="color: #dc3545; font-weight: bold;"><field name="tong_phi" widget="monetary"/></span>
+                                    <field name="luat_su_id" widget="many2one_avatar"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_vu_viec_form" model="ir.ui.view">
+        <field name="name">ql.vu.viec.form</field>
+        <field name="model">ql.vu.viec</field>
+        <field name="arch" type="xml">
+            <form string="Hồ sơ Vụ việc">
+                <header>
+                    <button name="action_ai_analyze" string="✨ Trợ lý AI Phân tích" type="object" class="btn-primary" style="border-radius: 20px;"/>
+                    <button name="action_draft_email" string="📧 AI Soạn Email" type="object" class="btn-secondary" style="border-radius: 20px;"/>
+                    <button name="action_send_email" string="🚀 Gửi Cho Khách" type="object" class="btn-success" style="border-radius: 20px;"/>
+                    <field name="trang_thai" widget="statusbar" clickable="1" statusbar_visible="moi,dang_xu_ly,ket_thuc"/>
+                </header>
+
+                <sheet>
+                    <widget name="web_ribbon" title="Đã Hoàn Thành" bg_color="bg-success" attrs="{'invisible': [('trang_thai', '!=', 'ket_thuc')]}"/>
+
+                    <div class="oe_title">
+                        <label for="ten_vu_viec" class="oe_edit_only" string="TÊN HỒ SƠ / VỤ VIỆC"/>
+                        <h1><field name="ten_vu_viec" placeholder="VD: Tranh chấp ranh giới đất đai ông Bình..."/></h1>
+                        <h3><field name="ma_vu_viec" readonly="1" style="color: #17a2b8;"/></h3>
+                    </div>
+
+                    <group>
+                        <group string="Bên Tham Gia">
+                            <field name="khach_hang_id" widget="many2one_avatar"/>
+                            <field name="luat_su_id" widget="many2one_avatar"/>
+                        </group>
+                        <group string="Thông tin Phí &amp; Thời gian">
+                            <field name="loai_hinh" widget="radio" options="{'horizontal': true}"/>
+                            <field name="tong_phi" style="font-size: 1.2em; color: #dc3545; font-weight: bold;"/>
+                            <field name="ngay_bat_dau"/>
+                            <field name="han_xu_ly"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Nội dung &amp; AI">
+                            <separator string="📝 Lời Khách hàng Trình bày" colspan="4"/>
+                            <field name="noi_dung" placeholder="Ghi chú nhanh lời khách hàng trình bày ở đây..." nolabel="1" style="background-color: #f8f9fa; border-radius: 5px; padding: 10px; border: 1px solid #ced4da; width: 100%; margin-bottom: 20px;"/>
+                            
+                            <separator string="🤖 Trợ lý AI Phân tích" colspan="4"/>
+                            <div style="background-color: #f0fdf4; border-left: 5px solid #28a745; padding: 15px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); width: 100%;">
+                                <strong style="color: #155724; font-size: 15px; display: block; margin-bottom: 8px;">1. TÓM TẮT HỒ SƠ:</strong>
+                                <field name="ai_tom_tat" nolabel="1" style="width: 100%; background: transparent; border: none;"/>
+                                
+                                <strong style="color: #155724; font-size: 15px; display: block; margin-top: 15px; margin-bottom: 8px;">2. GỢI Ý HƯỚNG GIẢI QUYẾT:</strong>
+                                <field name="ai_goi_y" nolabel="1" style="width: 100%; background: transparent; border: none;"/>
+                            </div>
+                        </page>
+
+                        <page string="Tài liệu đính kèm">
+                            <field name="van_ban_ids">
+                                <tree editable="bottom">
+                                    <field name="ten_van_ban"/>
+                                    <field name="loai_van_ban"/>
+                                    <field name="do_mat" widget="badge" decoration-danger="do_mat == 'toi_mat'" decoration-warning="do_mat == 'mat'"/>
+                                    <field name="ngay_nhap"/>
+                                    <field name="file_dinh_kem" filename="ten_van_ban"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Hộp thư AI">
+                            <p class="text-muted"><i class="fa fa-info-circle"/> Bấm nút "AI Soạn Email" phía trên để tạo tự động.</p>
+                            <field name="email_du_thao" widget="html" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_vu_viec_graph" model="ir.ui.view">
+        <field name="name">ql.vu.viec.graph</field>
+        <field name="model">ql.vu.viec</field>
+        <field name="arch" type="xml">
+            <graph string="Thống kê Doanh thu Vụ việc" type="pie">
+                <field name="trang_thai"/>
+                <field name="tong_phi" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_quan_ly_vu_viec" model="ir.actions.act_window">
+        <field name="name">Danh sách Vụ việc</field>
+        <field name="res_model">ql.vu.viec</field>
+        <field name="view_mode">kanban,tree,form,graph</field>
+    </record>
+
+    <menuitem id="menu_vu_viec_cate" name="💼 Vụ việc" parent="quan_ly_khach_hang.menu_luat_root" sequence="30"/>
+    <menuitem id="menu_vu_viec_action" name="Tất cả Vụ việc" parent="menu_vu_viec_cate" action="action_quan_ly_vu_viec" sequence="1"/>
+
+</odoo>
