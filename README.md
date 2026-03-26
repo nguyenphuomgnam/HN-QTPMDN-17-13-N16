@@ -12,13 +12,7 @@
 
 ## 1.1. Clone project.
 ```
-git clone https://gitlab.com/anhlta/odoo-fitdnu.git
-```
-```
-cd odoo-fitdnu
-```
-```
-git checkout cntt15_03
+git clone https://github.com/nguyenphuomgnam/HN-QTPMDN-17-13-N16.git
 ```
 
 
